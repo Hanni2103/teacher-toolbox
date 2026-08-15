@@ -1,0 +1,16 @@
+# 依赖
+node_modules/
+dist/
+.astro/
+.zeabur/
+
+# 构建产物
+proofs/*.png
+
+# 环境
+.env
+.env.*
+
+# 系统
+.DS_Store
+Thumbs.db

@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+
+const SITE_NAME = '大学老师 · AI 工作台';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = '大学老师 AI 工作台：出卷、教案、公文、评语、综述、申报书……输入条件，AI 直接生成能用的成品。' } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="site-header screen-line-bottom">
+      <div class="wrap bar">
+        <a class="brand" href="/">大学老师 · AI 工作台 <span class="mono">/ v1.0</span></a>
+        <nav class="site-nav" aria-label="工具分组">
+          <a href="/#teach" style="font-weight: 600;">教学</a>
+          <a href="/#research">科研</a>
+          <a href="/#title">职称</a>
+          <a href="/#admin">行政</a>
+          <a href="/#general">通用</a>
+        </nav>
+      </div>
+    </header>
+
+    <slot />
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>大学老师 · AI 工作台 <span class="mono">v1.0</span></span>
+        <span>AI 生成内容仅供参考，请人工核对后使用。</span>
+      </div>
+    </footer>
+  </body>
+</html>

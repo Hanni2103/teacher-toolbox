@@ -1,0 +1,254 @@
+---
+import Base from '../../layouts/Base.astro';
+import { AI_TOOLS } from '../../data/ai-tools';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  return AI_TOOLS.map((t) => ({ params: { tool: t.id }, props: { tool: t } }));
+}
+
+const { tool } = Astro.props;
+---
+
+<Base title={tool.name} description={tool.tagline}>
+  <main id="main">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/">首页</a> › {tool.name}
+      </nav>
+
+      <section class="detail-hero">
+        <p class="detail-kicker"><span class="mono" style="color: var(--line-ai)">AI 工具</span></p>
+        <h1 class="detail-title">{tool.name}</h1>
+        <p class="detail-tagline">{tool.tagline}</p>
+      </section>
+
+      <div class="tool-workbench">
+        <form class="workbench-form" id="tool-form" data-tool={tool.id}>
+          {tool.fields.map((f) => (
+            <div class="field">
+              <label for={`f-${f.key}`}>{f.label}{f.required && <span class="req" aria-hidden="true"> *</span>}</label>
+              {f.type === 'textarea' ? (
+                <textarea id={`f-${f.key}`} name={f.key} rows={4} placeholder={f.placeholder}></textarea>
+              ) : f.type === 'select' ? (
+                <select id={`f-${f.key}`} name={f.key}>
+                  {f.options!.map((o) => <option value={o}>{o}</option>)}
+                </select>
+              ) : (
+                <input type="text" id={`f-${f.key}`} name={f.key} placeholder={f.placeholder} />
+              )}
+            </div>
+          ))}
+          <button type="submit" class="generate-btn" id="generate-btn">生成</button>
+          <p class="form-hint" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="workbench-result">
+          <div class="result-head">
+            <h2 class="result-title">生成结果</h2>
+            <div class="result-actions" hidden>
+              <button type="button" class="result-action" id="copy-btn">复制</button>
+              <button type="button" class="result-action" id="download-docx">Word</button>
+              <button type="button" class="result-action" id="download-txt">TXT</button>
+              <button type="button" class="result-action" id="download-md">MD</button>
+              <button type="button" class="result-action" id="download-pdf">PDF</button>
+            </div>
+          </div>
+          <div class="result-body" id="result-body">
+            <p class="result-empty">填写左侧条件，点击「生成」。AI 会在几秒内产出结果。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  const form = document.getElementById('tool-form') as HTMLFormElement;
+  const status = document.getElementById('form-status') as HTMLElement;
+  const resultBody = document.getElementById('result-body') as HTMLElement;
+  const actions = document.querySelector('.result-actions') as HTMLElement;
+  const genBtn = document.getElementById('generate-btn') as HTMLButtonElement;
+  const actionBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.result-action'));
+
+  let lastResult = '';
+  let lastTitle = '';
+
+  // 极简 Markdown 渲染（标题/列表/加粗/代码块/表格），够用且零依赖
+  function renderMarkdown(md: string): string {
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    let html = esc(md);
+    html = html.replace(/```([\s\S]*?)```/g, (_m, code) => `<pre><code>${code}</code></pre>`);
+    html = html.replace(/((?:^\|.+\|\s*$\n?)+)/gm, (table) => {
+      const rows = table.trim().split('\n').filter((r) => !/^\s*\|?[\s:|-]+\|?\s*$/.test(r));
+      if (rows.length === 0) return table;
+      const cells = rows.map((r) => r.replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
+      return '<table>' + cells.map((r, i) => '<tr>' + r.map((c) => `<${i === 0 ? 'th' : 'td'}>${c}</${i === 0 ? 'th' : 'td'}>`).join('') + '</tr>').join('') + '</table>';
+    });
+    html = html.replace(/^#### (.*)$/gm, '<h4>$1</h4>').replace(/^### (.*)$/gm, '<h3>$1</h3>').replace(/^## (.*)$/gm, '<h2>$1</h2>').replace(/^# (.*)$/gm, '<h1>$1</h1>');
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/^\s*[-*] (.*)$/gm, '<li>$1</li>');
+    html = html.replace(/(<li>.*<\/li>\n?)+/g, (m) => `<ul>${m.replace(/\n/g, '')}</ul>`);
+    html = html.replace(/^\s*\d+\. (.*)$/gm, '<li>$1</li>');
+    html = html.replace(/\n\n+/g, '</p><p>');
+    return '<p>' + html + '</p>';
+  }
+
+  function downloadBlob(content: string, filename: string, mime: string) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // 流式生成：边生成边渲染
+  async function streamGenerate(tool: string, input: Record<string, string>) {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tool, input, stream: true }),
+    });
+    if (!res.ok || !res.body) {
+      throw new Error('请求失败');
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let full = '';
+    let started = false;
+
+    resultBody.innerHTML = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop() || '';
+      for (const part of parts) {
+        const dataLine = part.split('\n').find((l) => l.startsWith('data:'));
+        if (!dataLine) continue;
+        const payload = dataLine.slice(5).trim();
+        if (!payload) continue;
+        try {
+          const msg = JSON.parse(payload);
+          if (msg.type === 'chunk') {
+            if (!started) {
+              started = true;
+              status.textContent = '正在生成…';
+            }
+            full += msg.content;
+            resultBody.innerHTML = renderMarkdown(full);
+          } else if (msg.type === 'done') {
+            full = msg.content || full;
+          } else if (msg.type === 'error') {
+            throw new Error(msg.error || '生成失败');
+          }
+        } catch (err) {
+          if ((err as Error).message !== '生成失败' && !(err instanceof SyntaxError)) throw err;
+        }
+      }
+    }
+    return full;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const input: Record<string, string> = {};
+    fd.forEach((v, k) => { input[k] = String(v); });
+
+    const tool = form.dataset.tool!;
+
+    // 必填校验
+    const fields = form.querySelectorAll('[name]');
+    for (const f of Array.from(fields) as HTMLInputElement[]) {
+      const label = form.querySelector(`label[for="f-${f.name}"]`)?.textContent?.replace(' *', '') || f.name;
+      if (f.closest('.field')?.querySelector('.req') && !f.value.trim()) {
+        status.textContent = `请填写「${label}」`;
+        return;
+      }
+    }
+
+    genBtn.disabled = true;
+    genBtn.textContent = '生成中…';
+    status.textContent = tool === 'image' ? 'AI 正在生成图片…' : '正在连接 AI…';
+    actions.hidden = true;
+
+    try {
+      if (tool === 'image') {
+        resultBody.innerHTML = '<p class="result-empty">生成图片中，请稍候…</p>';
+        const res = await fetch('/api/image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: input.prompt, purpose: input.purpose, size: input.size }),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          resultBody.innerHTML = `<p class="result-error">生成失败：${data.error || '未知错误'}</p>`;
+        } else {
+          lastResult = data.url;
+          lastTitle = input.prompt.slice(0, 20);
+          status.textContent = '✓ 图片生成完成';
+          resultBody.innerHTML = `<img src="${data.url}" alt="${input.prompt}" class="gen-image" />`;
+        }
+      } else {
+        lastResult = await streamGenerate(tool, input);
+        lastTitle = (input.subject || input.title || input.topic || tool) as string;
+        status.textContent = '✓ 生成完成';
+        resultBody.innerHTML = renderMarkdown(lastResult);
+        actions.hidden = false;
+      }
+    } catch (err) {
+      status.textContent = '';
+      resultBody.innerHTML = `<p class="result-error">${(err as Error).message || '生成失败'}</p>`;
+    } finally {
+      genBtn.disabled = false;
+      genBtn.textContent = '生成';
+    }
+  });
+
+  // 复制
+  document.getElementById('copy-btn')!.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(lastResult);
+      status.textContent = '已复制到剪贴板';
+      setTimeout(() => (status.textContent = '✓ 生成完成'), 1500);
+    } catch {
+      status.textContent = '复制失败，请手动选择复制';
+    }
+  });
+
+  // 下载各格式
+  const baseName = () => `${form.dataset.tool}-${Date.now()}`;
+
+  document.getElementById('download-md')!.addEventListener('click', () => {
+    downloadBlob(lastResult, `${baseName()}.md`, 'text/markdown;charset=utf-8');
+  });
+
+  document.getElementById('download-txt')!.addEventListener('click', () => {
+    // 去掉 markdown 符号，导出纯文本
+    const txt = lastResult.replace(/[#*`>|]/g, '').replace(/\n{3,}/g, '\n\n');
+    downloadBlob(txt, `${baseName()}.txt`, 'text/plain;charset=utf-8');
+  });
+
+  document.getElementById('download-docx')!.addEventListener('click', async () => {
+    // Word 兼容：把 markdown 渲染的 HTML 导出为 .doc（Word 可打开）
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:SimSun,serif;font-size:12pt;line-height:1.6}h1{font-size:20pt}h2{font-size:16pt}h3{font-size:14pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 8px}</style></head><body>${renderMarkdown(lastResult)}</body></html>`;
+    downloadBlob('\ufeff' + html, `${baseName()}.doc`, 'application/msword;charset=utf-8');
+  });
+
+  document.getElementById('download-pdf')!.addEventListener('click', () => {
+    // 打开打印窗口，用户选择「另存为 PDF」
+    const win = window.open('', '_blank');
+    if (!win) { status.textContent = '请允许弹出窗口以导出 PDF'; return; }
+    win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${lastTitle}</title><style>body{font-family:SimSun,serif;font-size:12pt;line-height:1.7;max-width:720px;margin:0 auto;padding:24px}h1{font-size:20pt}h2{font-size:16pt;border-bottom:1px solid #ccc;padding-bottom:6px}h3{font-size:14pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 8px}pre{background:#f5f5f5;padding:12px;white-space:pre-wrap}</style></head><body>${renderMarkdown(lastResult)}</body></html>`);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 400);
+  });
+</script>

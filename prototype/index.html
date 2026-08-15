@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>大学老师工具箱 · 按职业聚合工具与技能</title>
+  <meta name="description" content="面向大学老师的办公工具集合：教学、科研、行政、学生指导、个人效率与 AI，按「我要做什么」找到工具。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header screen-line-bottom">
+    <div class="wrap bar">
+      <span class="brand">大学老师工具箱 <span class="mono">/ TEACHER·TOOLBOX</span></span>
+      <nav class="site-nav" aria-label="模块">
+        <a href="#teach" data-line="teach">教学</a>
+        <a href="#research" data-line="research">科研</a>
+        <a href="#admin" data-line="admin">行政</a>
+        <a href="#mentor" data-line="mentor">学生指导</a>
+        <a href="#personal" data-line="personal">个人效率</a>
+        <a href="#ai" data-line="ai">AI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero：首屏 = 地铁线路图 + 搜索 -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="hero-meta">职业 001 · 大学老师</p>
+          <h1 class="hero-title">这件烦心事，<br>用什么解决。</h1>
+          <p class="hero-lede">按「我要做什么」找工具，而不是按软件名猜。教学、科研、行政、指导学生，每一件重复劳动，这里都有一条现成的线路。</p>
+          <form class="search-form" role="search" action="#modules">
+            <label class="visually-hidden" for="q">搜索工具或场景</label>
+            <input type="search" id="q" name="q" placeholder="试试：文献、出卷、查重、报销…" autocomplete="off">
+            <p class="search-hint">输入后回车，跳转到下方工具列表。</p>
+          </form>
+        </div>
+
+        <div class="metro" role="img" aria-label="大学老师工具箱地图：五条模块线路，AI 虚线贯穿全图">
+          <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- AI 虚线：贯穿全图（品红） -->
+            <path class="line-path ai-path" d="M 60 200 H 740" stroke="var(--line-ai)" pathLength="1000"/>
+            <text x="744" y="194" class="ai-label" text-anchor="end">AI</text>
+
+            <!-- 教学线（红） -->
+            <path class="line-path" d="M 60 40 H 120 V 140 L 180 200 L 240 200 H 320" stroke="var(--line-teach)" pathLength="1000"/>
+            <circle class="station-dot" cx="320" cy="200" r="6" fill="var(--line-teach)"/>
+            <text x="332" y="196" class="station-label">雨课堂</text>
+
+            <!-- 科研线（深蓝） -->
+            <path class="line-path" d="M 60 90 H 150 V 170 L 210 200 L 270 200 H 360" stroke="var(--line-research)" pathLength="1000"/>
+            <circle class="station-dot" cx="360" cy="200" r="6" fill="var(--line-research)"/>
+            <text x="372" y="196" class="station-label">Zotero</text>
+
+            <!-- 个人效率线（浅蓝） -->
+            <path class="line-path" d="M 60 300 H 170 V 230 L 230 200 L 290 200 H 400" stroke="var(--line-personal)" pathLength="1000"/>
+            <circle class="station-dot" cx="400" cy="200" r="6" fill="var(--line-personal)"/>
+            <text x="412" y="196" class="station-label">Obsidian</text>
+
+            <!-- 行政线（绿） -->
+            <path class="line-path" d="M 60 340 H 200 V 260 L 260 200 L 320 200 H 440" stroke="var(--line-admin)" pathLength="1000"/>
+            <circle class="station-dot" cx="440" cy="200" r="6" fill="var(--line-admin)"/>
+            <text x="452" y="196" class="station-label">报销流程</text>
+
+            <!-- 学生指导线（橙） -->
+            <path class="line-path" d="M 60 380 H 230 V 290 L 290 200 L 350 200 H 480" stroke="var(--line-mentor)" pathLength="1000"/>
+            <circle class="station-dot" cx="480" cy="200" r="6" fill="var(--line-mentor)"/>
+            <text x="492" y="196" class="station-label">毕业论文</text>
+
+            <!-- 换乘站（场景）：各线与 AI 虚线的交汇点 -->
+            <circle class="interchange" cx="180" cy="200" r="7" stroke="var(--line-teach)"/>
+            <circle class="interchange" cx="210" cy="200" r="7" stroke="var(--line-research)"/>
+            <circle class="interchange" cx="230" cy="200" r="7" stroke="var(--line-personal)"/>
+            <circle class="interchange" cx="260" cy="200" r="7" stroke="var(--line-admin)"/>
+            <circle class="interchange" cx="290" cy="200" r="7" stroke="var(--line-mentor)"/>
+
+            <!-- 换乘站标签（场景） -->
+            <text x="170" y="228" text-anchor="middle" class="legend-label">备课</text>
+            <text x="210" y="228" text-anchor="middle" class="legend-label">写论文</text>
+            <text x="235" y="228" text-anchor="middle" class="legend-label">知识库</text>
+            <text x="265" y="228" text-anchor="middle" class="legend-label">报销</text>
+            <text x="300" y="228" text-anchor="middle" class="legend-label">指导</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 场景导航 -->
+    <section class="scenarios screen-line-top" id="scenarios">
+      <div class="wrap">
+        <h2 class="visually-hidden">按场景查找</h2>
+        <div class="scenarios-grid">
+          <a class="scenario" href="#teach"><span class="q">我要</span><div class="t">做一份课件</div></a>
+          <a class="scenario" href="#teach"><span class="q">我要</span><div class="t">出一套期末卷</div></a>
+          <a class="scenario" href="#research"><span class="q">我要</span><div class="t">整理参考文献</div></a>
+          <a class="scenario" href="#research"><span class="q">我要</span><div class="t">写论文摘要</div></a>
+          <a class="scenario" href="#admin"><span class="q">我要</span><div class="t">填考核表</div></a>
+          <a class="scenario" href="#mentor"><span class="q">我要</span><div class="t">管 20 个毕业生</div></a>
+          <a class="scenario" href="#ai"><span class="q">我要</span><div class="t">让 AI 写教案</div></a>
+          <a class="scenario" href="#personal"><span class="q">我要</span><div class="t">建一个知识库</div></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 六大模块：线路列表 -->
+    <div class="modules" id="modules">
+      <div class="wrap">
+
+        <section class="module" id="teach">
+          <div class="module-head">
+            <span class="module-swatch" style="background: var(--line-teach)"></span>
+            <h2 class="module-title">教学</h2>
+            <span class="module-code">M1</span>
+            <span class="module-count num">5 个工具</span>
+          </div>
+          <ul class="tool-list">
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-teach)"></span>
+              <div><span class="tool-name"><span class="mono">T-001</span>雨课堂</span><span class="ai-alt">AI 替代</span>
+                <div class="tool-desc">扫码/定位签到、随堂测验、弹幕互动，30 秒点完名。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">点名</span><span class="scene-tag">课堂互动</span></div>
+              <div class="tool-price">免费</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-teach)"></span>
+              <div><span class="tool-name"><span class="mono">T-002</span>iSlide</span><span class="ai-alt">AI 替代</span>
+                <div class="tool-desc">PPT 模板与一键排版，把课件从「白板手搓」变成套模板。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">课件</span></div>
+              <div class="tool-price">免费+会员</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-teach)"></span>
+              <div><span class="tool-name"><span class="mono">T-003</span>智能组卷</span>
+                <div class="tool-desc">题库管理 + 智能组卷，避免「年年手出卷、卷卷怕重复」。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">出卷</span></div>
+              <div class="tool-price">校内系统</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-teach)"></span>
+              <div><span class="tool-name"><span class="mono">T-004</span>Gamma</span><span class="ai-alt">AI 替代</span>
+                <div class="tool-desc">AI 从大纲生成课件初稿，再人工打磨。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">课件</span></div>
+              <div class="tool-price">免费+付费</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-teach)"></span>
+              <div><span class="tool-name"><span class="mono">T-005</span>超星学习通</span>
+                <div class="tool-desc">签到、作业、考试、成绩一体化，线上课基础件。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">线上课</span><span class="scene-tag">成绩</span></div>
+              <div class="tool-price">校内系统</div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="module" id="research">
+          <div class="module-head">
+            <span class="module-swatch" style="background: var(--line-research)"></span>
+            <h2 class="module-title">科研</h2>
+            <span class="module-code">M2</span>
+            <span class="module-count num">5 个工具</span>
+          </div>
+          <ul class="tool-list">
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-research)"></span>
+              <div><a class="tool-name" href="tool.html"><span class="mono">T-010</span>Zotero</a><span class="ai-alt">AI 替代</span>
+                <div class="tool-desc">免费开源的文献管理，自动抓元数据、一键生成参考文献。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">文献管理</span></div>
+              <div class="tool-price">免费</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-research)"></span>
+              <div><span class="tool-name"><span class="mono">T-011</span>知网 CNKI</span>
+                <div class="tool-desc">中文文献检索主力，配合文献传递获取全文。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">检索</span></div>
+              <div class="tool-price">机构订阅</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-research)"></span>
+              <div><span class="tool-name"><span class="mono">T-012</span>Overleaf</span><span class="ai-alt">AI 替代</span>
+                <div class="tool-desc">在线 LaTeX 排版，理工科论文与公式的刚需。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">排版</span></div>
+              <div class="tool-price">免费+付费</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-research)"></span>
+              <div><span class="tool-name"><span class="mono">T-013</span>SPSS</span>
+                <div class="tool-desc">经典统计分析，问卷与实验数据的标准件。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">数据分析</span></div>
+              <div class="tool-price">付费</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-research)"></span>
+              <div><span class="tool-name"><span class="mono">T-014</span>GraphPad Prism</span>
+                <div class="tool-desc">科研图表绘制，箱线图、柱状图、生存曲线一把梭。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">绘图</span></div>
+              <div class="tool-price">付费</div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="module" id="admin">
+          <div class="module-head">
+            <span class="module-swatch" style="background: var(--line-admin)"></span>
+            <h2 class="module-title">行政事务</h2>
+            <span class="module-code">M3</span>
+            <span class="module-count num">4 个工具</span>
+          </div>
+          <ul class="tool-list">
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-admin)"></span>
+              <div><span class="tool-name"><span class="mono">T-020</span>报销流程</span>
+                <div class="tool-desc">发票整理、报销单模板、预算执行一览。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">财务</span></div>
+              <div class="tool-price">模板</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-admin)"></span>
+              <div><span class="tool-name"><span class="mono">T-021</span>会议纪要模板</span><span class="ai-alt">AI 替代</span>
+                <div class="tool-desc">标准纪要格式 + AI 从录音生成初稿。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">会议</span></div>
+              <div class="tool-price">模板</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-admin)"></span>
+              <div><span class="tool-name"><span class="mono">T-022</span>年度考核表</span>
+                <div class="tool-desc">个人资料库 + 一键套用，同一堆信息不再重复录入。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">填报</span></div>
+              <div class="tool-price">模板</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-admin)"></span>
+              <div><span class="tool-name"><span class="mono">T-023</span>公文写作</span><span class="ai-alt">AI 替代</span>
+                <div class="tool-desc">请示、报告、通知的规范格式 + AI 拟稿。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">公文</span></div>
+              <div class="tool-price">模板</div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="module" id="mentor">
+          <div class="module-head">
+            <span class="module-swatch" style="background: var(--line-mentor)"></span>
+            <h2 class="module-title">学生指导</h2>
+            <span class="module-code">M4</span>
+            <span class="module-count num">4 个工具</span>
+          </div>
+          <ul class="tool-list">
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-mentor)"></span>
+              <div><span class="tool-name"><span class="mono">T-030</span>毕业论文进度看板</span>
+                <div class="tool-desc">选题、开题、中期、答辩全流程，一眼看 20 个学生的进度。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">毕业论文</span></div>
+              <div class="tool-price">模板</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-mentor)"></span>
+              <div><span class="tool-name"><span class="mono">T-031</span>通知群发</span>
+                <div class="tool-desc">学生信息统计 + 通知群发，辅导员/班主任高频刚需。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">班主任</span></div>
+              <div class="tool-price">模板</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-mentor)"></span>
+              <div><span class="tool-name"><span class="mono">T-032</span>组会记录</span><span class="ai-alt">AI 替代</span>
+                <div class="tool-desc">研究生组会进展跟踪，AI 从录音整理纪要。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">研究生</span></div>
+              <div class="tool-price">模板</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-mentor)"></span>
+              <div><span class="tool-name"><span class="mono">T-033</span>竞赛申报</span>
+                <div class="tool-desc">学生竞赛项目申报材料框架 + 打磨清单。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">竞赛</span></div>
+              <div class="tool-price">模板</div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="module" id="personal">
+          <div class="module-head">
+            <span class="module-swatch" style="background: var(--line-personal)"></span>
+            <h2 class="module-title">个人效率</h2>
+            <span class="module-code">M5</span>
+            <span class="module-count num">4 个工具</span>
+          </div>
+          <ul class="tool-list">
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-personal)"></span>
+              <div><span class="tool-name"><span class="mono">T-040</span>Obsidian</span><span class="ai-alt">AI 替代</span>
+                <div class="tool-desc">本地知识库 + 双向链接，把零散笔记连成体系。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">知识库</span></div>
+              <div class="tool-price">免费</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-personal)"></span>
+              <div><span class="tool-name"><span class="mono">T-041</span>坚果云</span>
+                <div class="tool-desc">文件同步与多端访问，备课资料随处可取。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">文件管理</span></div>
+              <div class="tool-price">免费+付费</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-personal)"></span>
+              <div><span class="tool-name"><span class="mono">T-042</span>日历待办</span>
+                <div class="tool-desc">课程、会议、截止日期的日历化 + 番茄工作法。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">日程</span></div>
+              <div class="tool-price">免费</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-personal)"></span>
+              <div><span class="tool-name"><span class="mono">T-043</span>飞书文档</span><span class="ai-alt">AI 替代</span>
+                <div class="tool-desc">团队协作文档 + 多维表格，教研室共建材料。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">协作</span></div>
+              <div class="tool-price">免费</div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="module" id="ai">
+          <div class="module-head">
+            <span class="module-swatch" style="background: var(--line-ai)"></span>
+            <h2 class="module-title">AI 应用</h2>
+            <span class="module-code">M6</span>
+            <span class="module-count num">4 个工具</span>
+          </div>
+          <ul class="tool-list">
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-ai)"></span>
+              <div><span class="tool-name"><span class="mono">T-050</span>DeepSeek</span>
+                <div class="tool-desc">通用助手：教案初稿、出题、论文润色、摘要改写。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">通用</span></div>
+              <div class="tool-price">免费</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-ai)"></span>
+              <div><span class="tool-name"><span class="mono">T-051</span>Kimi</span>
+                <div class="tool-desc">长文档阅读，论文与教材 PDF 的摘要与问答。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">长文阅读</span></div>
+              <div class="tool-price">免费+付费</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-ai)"></span>
+              <div><span class="tool-name"><span class="mono">T-052</span>DeepL</span>
+                <div class="tool-desc">论文翻译与英文润色，学术表达比通用翻译更稳。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">翻译</span></div>
+              <div class="tool-price">免费+付费</div>
+            </li>
+            <li class="tool-row">
+              <span class="tool-stop" style="--stop-color: var(--line-ai)"></span>
+              <div><span class="tool-name"><span class="mono">T-053</span>通义千问</span>
+                <div class="tool-desc">代码与公式辅助，理工科教师的推导与数据处理帮手。</div></div>
+              <div class="tool-scenes"><span class="scene-tag">代码/公式</span></div>
+              <div class="tool-price">免费</div>
+            </li>
+          </ul>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>职业办公工具箱 · 第一站：大学老师 <span class="mono">v0.1</span></span>
+      <span>工具信息为整理性质，价格与功能以官方为准。</span>
+    </div>
+  </footer>
+</body>
+</html>

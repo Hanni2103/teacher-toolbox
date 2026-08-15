@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { AI_TOOLS, TOOL_GROUPS } from '../data/ai-tools';
+---
+
+<Base>
+  <main id="main">
+    <div class="wrap">
+      <section style="padding-block: 48px 24px;">
+        <p class="hero-meta">大学老师 · AI 工作台</p>
+        <h1 class="hero-title" style="font-size: clamp(2.2rem, 5.5vw, 4rem);">输入条件，<br />直接出成品。</h1>
+        <p class="hero-lede">出卷、教案、公文、评语、综述、申报书……不再找软件、学教程，站内填好条件，AI 直接生成能用的成品。</p>
+      </section>
+
+      {TOOL_GROUPS.map((g) => {
+        const tools = AI_TOOLS.filter((t) => t.group === g.id);
+        return (
+          <section style="padding-block: 20px 8px;" id={g.id}>
+            <div class="group-head" style={`--group-color: ${g.color}`}>
+              <h2 class="group-title">{g.label}</h2>
+              <span class="group-desc">{g.desc}</span>
+            </div>
+            <div class="ai-tools-grid">
+              {tools.map((t) => (
+                <a class="ai-tool-card" href={`/ai/${t.id}/`}>
+                  <span class="ai-tool-icon">{t.icon}</span>
+                  <div>
+                    <div class="ai-tool-name">{t.name}</div>
+                    <div class="ai-tool-tagline">{t.tagline}</div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  </main>
+</Base>
